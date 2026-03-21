@@ -7,3 +7,4 @@ gradle/
 *.md
 .idea/
 *.iml
+Dockerfile
