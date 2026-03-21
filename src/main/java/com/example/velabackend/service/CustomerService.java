@@ -4,7 +4,8 @@ import com.example.velabackend.dto.request.CustomerRequest;
 import com.example.velabackend.dto.response.CustomerResponse;
 import com.example.velabackend.entity.CustomerEntity;
 import com.example.velabackend.entity.UserEntity;
-import com.example.velabackend.enums.Role;
+//import com.example.velabackend.enums.Role;
+import com.example.velabackend.enums.UserRole;
 import com.example.velabackend.exception.AlreadyExistsException;
 import com.example.velabackend.exception.ResourceNotFoundException;
 import com.example.velabackend.mapper.CustomerMapper;
@@ -44,9 +45,9 @@ public class CustomerService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
-        if (user.getRole() != Role.CUSTOMER && user.getRole() != Role.ADMIN) {
+        if (user.getRole() != UserRole.CUSTOMER && user.getRole() != UserRole.ADMIN) {
             log.info("Updating user role from {} to CUSTOMER for user ID: {}", user.getRole(), userId);
-            user.setRole(Role.CUSTOMER);
+            user.setRole(UserRole.CUSTOMER);
         }
 
         CustomerEntity customer = customerMapper.toEntity(request, user);

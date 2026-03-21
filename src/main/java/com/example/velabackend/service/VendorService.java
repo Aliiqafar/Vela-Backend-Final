@@ -2,9 +2,11 @@ package com.example.velabackend.service;
 
 import com.example.velabackend.dto.request.VendorRequest;
 import com.example.velabackend.dto.response.VendorResponse;
+//import com.example.velabackend.entity.Role;
 import com.example.velabackend.entity.UserEntity;
 import com.example.velabackend.entity.VendorEntity;
-import com.example.velabackend.enums.Role;
+//import com.example.velabackend.enums.Role;
+import com.example.velabackend.enums.UserRole;
 import com.example.velabackend.enums.VendorStatus;
 import com.example.velabackend.exception.AlreadyExistsException;
 import com.example.velabackend.exception.ResourceNotFoundException;
@@ -49,9 +51,10 @@ public class VendorService {
             throw new AlreadyExistsException("Bu VÖEN artıq sistemdə qeydiyyatdan keçib.");
         }
 
-        if (user.getRole() != Role.VENDOR) {
+        if (!user.getRole().equals(UserRole.VENDOR)) {
             log.info("Updating user role to VENDOR for userId: {}", userId);
-            user.setRole(Role.VENDOR);
+            user.setRole(UserRole.VENDOR);
+            UserRole role = user.getRole();
         }
 
         VendorEntity vendor = vendorMapper.toEntity(request, user);
@@ -76,15 +79,15 @@ public class VendorService {
 
         if (status == VendorStatus.APPROVED) {
             log.info("Vendor APPROVED. Setting role to VENDOR for user: {}", user.getId());
-            user.setRole(Role.VENDOR);
+            user.setRole(UserRole.VENDOR);
         }
         else if (status == VendorStatus.REJECTED || status == VendorStatus.BANNED) {
             log.info("Vendor {}/BANNED. Reverting role to CUSTOMER for user: {}", status, user.getId());
-            user.setRole(Role.CUSTOMER);
+            user.setRole(UserRole.CUSTOMER);
         }
         else if (status == VendorStatus.PENDING) {
             log.info("Vendor set to PENDING. Ensuring role is CUSTOMER for user: {}", user.getId());
-            user.setRole(Role.CUSTOMER);
+            user.setRole(UserRole.CUSTOMER);
         }
 
         vendor.setStatus(status);

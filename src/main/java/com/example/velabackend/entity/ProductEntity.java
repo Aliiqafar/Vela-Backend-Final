@@ -37,11 +37,12 @@ public class ProductEntity {
     @Column(nullable = false, unique = true)
     private String sku;
 
+
     //url ucun
     @Column(nullable = false, unique = true)
     private String slug;
 
-    private String imageUrl;
+    private List<String> imageUrls = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     private ProductCategory category;

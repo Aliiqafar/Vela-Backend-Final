@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -19,7 +20,7 @@ public class ProductResponse {
     private BigDecimal dailyPrice;
     private String sku;
     private String slug;
-    private String imageUrl;
+    private List<String> imageUrls;
     private ProductCategory category;
     private Integer stockQuantity;
     private Long storeId;

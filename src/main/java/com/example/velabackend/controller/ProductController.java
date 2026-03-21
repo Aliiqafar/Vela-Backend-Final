@@ -15,8 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,10 +29,13 @@ import java.util.List;
 public class ProductController {
     private final ProductService productService;
 
-    @PostMapping("/{storeId}")
-    public ResponseEntity<ApiResponse<ProductResponse>> createProduct(@PathVariable Long storeId,
-                                                                      @Valid @RequestBody ProductRequest request) {
-        ProductResponse data = productService.createProduct(storeId, request);
+    @PostMapping(value = "/{storeId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
+            @PathVariable Long storeId,
+            @RequestPart("product") @Valid ProductRequest request,
+            @RequestPart(value = "images", required = false) MultipartFile[] images) {
+
+        ProductResponse data = productService.createProduct(storeId, request, images);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(data, "Product created successfully"));
     }

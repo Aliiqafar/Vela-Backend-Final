@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Data
@@ -33,5 +34,15 @@ public class ApiResponse<T> {
                 .data(null)
                 .timestamp(LocalDateTime.now())
                 .build();
+    }
+
+    public static <T extends Serializable> ApiResponse<T> createSuccessfulWithNewToken(T data){
+        return ApiResponse.<T>builder()
+                .success(true)
+                .message(builder().message)
+                .data(data)
+                .timestamp(LocalDateTime.now())
+                .build();
+
     }
 }

@@ -4,8 +4,11 @@ import com.example.velabackend.enums.ProductCategory;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -26,6 +29,9 @@ public class ProductRequest {
     private BigDecimal dailyPrice;
 
     private String sku;
+
+    private MultipartFile[] images;
+    private List<String> imageUrls = new ArrayList<>();
 
     @NotNull(message = "Category is required")
     private ProductCategory category;

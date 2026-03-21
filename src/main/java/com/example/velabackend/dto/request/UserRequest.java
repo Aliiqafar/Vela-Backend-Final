@@ -1,9 +1,12 @@
 package com.example.velabackend.dto.request;
 
-import com.example.velabackend.enums.Role;
+//import com.example.velabackend.enums.Role;
+import com.example.velabackend.enums.UserRole;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,5 +26,5 @@ public class UserRequest {
     private String email;
 
     @NotNull(message = "Role must be specified")
-    private Role role;
+    private UserRole role;
 }

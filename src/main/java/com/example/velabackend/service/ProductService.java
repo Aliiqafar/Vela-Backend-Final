@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -31,19 +32,30 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final StoreRepository storeRepository;
+    private final CloudinaryService cloudinaryService;
 
     @Transactional
-    public ProductResponse createProduct(Long storeId, ProductRequest productRequest) {
+    public ProductResponse createProduct(Long storeId, ProductRequest productRequest, MultipartFile[] images) {
         log.info("Initiating product creation for storeId: {}", storeId);
 
+        // Store yoxlanışı
         StoreEntity storeEntity = storeRepository.findById(storeId)
                 .orElseThrow(() -> {
                     log.error("Store lookup failed: Store with id {} not found", storeId);
                     return new ResourceNotFoundException("Store not found with id: " + storeId);
                 });
 
+        // Şəkilləri Cloudinary-ə yüklə (bir sorguda bütün şəkillər)
+        List<String> imageUrls = null;
+        if (images != null && images.length > 0) {
+            imageUrls = cloudinaryService.uploadMultipleFiles(images);
+            log.info("Images uploaded to Cloudinary: {} images", imageUrls.size());
+        }
+
+        // Product entity-ni yarat
         ProductEntity productEntity = productMapper.toEntity(productRequest);
 
+        // SKU və slug generasiya
         String trimmedName = productRequest.getName().trim();
         String finalSku = handleSku(productRequest.getSku() != null ? productRequest.getSku().trim() : null);
 
@@ -52,10 +64,14 @@ public class ProductService {
         productEntity.setSlug(generateSlug(trimmedName));
         productEntity.setStore(storeEntity);
         productEntity.setStatus(ProductStatus.ACTIVE);
+        productEntity.setImageUrls(imageUrls);  // Bütün şəkil URL-lərini yadda saxla
 
+        // Product-ı database-ə yadda saxla
         ProductEntity savedProduct = productRepository.save(productEntity);
-        log.info("Product successfully created. ID: {}, SKU: {}, Price: {}, DailyPrice: {}",
-                savedProduct.getId(), finalSku, savedProduct.getPrice(), savedProduct.getDailyPrice());
+
+        log.info("Product successfully created. ID: {}, SKU: {}, Images count: {}",
+                savedProduct.getId(), finalSku,
+                imageUrls != null ? imageUrls.size() : 0);
 
         return productMapper.toResponse(savedProduct);
     }

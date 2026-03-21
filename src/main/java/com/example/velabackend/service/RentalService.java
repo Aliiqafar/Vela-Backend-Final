@@ -6,7 +6,8 @@ import com.example.velabackend.entity.ProductEntity;
 import com.example.velabackend.entity.RentalEntity;
 import com.example.velabackend.entity.UserEntity;
 import com.example.velabackend.enums.RentalStatus;
-import com.example.velabackend.enums.Role;
+//import com.example.velabackend.enums.Role;
+import com.example.velabackend.enums.UserRole;
 import com.example.velabackend.exception.AlreadyExistsException;
 import com.example.velabackend.exception.BadRequestException;
 import com.example.velabackend.exception.ResourceNotFoundException;
@@ -45,7 +46,7 @@ public class RentalService {
                     return new ResourceNotFoundException("Customer not found");
                 });
 
-        if (customer.getRole() != Role.CUSTOMER) {
+        if (customer.getRole() != UserRole.CUSTOMER) {
             log.warn("Access denied: User {} with role {} attempted to rent a product", customerId, customer.getRole());
             throw new BadRequestException("Only users with CUSTOMER role can rent products");
         }

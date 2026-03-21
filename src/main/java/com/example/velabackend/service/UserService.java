@@ -3,24 +3,34 @@ package com.example.velabackend.service;
 import com.example.velabackend.dto.request.UserRequest;
 import com.example.velabackend.dto.response.UserResponse;
 import com.example.velabackend.entity.UserEntity;
+import com.example.velabackend.enums.RegistrationStatus;
 import com.example.velabackend.exception.AlreadyExistsException;
 import com.example.velabackend.exception.BadRequestException;
+import com.example.velabackend.exception.NotFoundException;
 import com.example.velabackend.exception.ResourceNotFoundException;
 import com.example.velabackend.mapper.UserMapper;
 import com.example.velabackend.repository.UserRepository;
+import com.example.velabackend.security.UserDetailsImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class UserService {
+public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
@@ -42,7 +52,7 @@ public class UserService {
         userEntity.setActive(true);
 
         UserEntity savedUser = userRepository.save(userEntity);
-        return userMapper.ToResponse(savedUser);
+        return userMapper.toResponse(savedUser);
     }
 
     @Transactional(readOnly = true)
@@ -55,7 +65,7 @@ public class UserService {
                     return new ResourceNotFoundException("User not found with email: " + email);
                 });
 
-        return userMapper.ToResponse(user);
+        return userMapper.toResponse(user);
     }
 
     @Transactional
@@ -81,7 +91,7 @@ public class UserService {
         UserEntity updatedUser = userRepository.save(existingUser);
         log.info("User with ID: {} updated successfully", id);
 
-        return userMapper.ToResponse(updatedUser);
+        return userMapper.toResponse(updatedUser);
     }
 
     @Transactional
@@ -94,7 +104,7 @@ public class UserService {
         user.setUsername(username);
         UserEntity updatedUser = userRepository.save(user);
 
-        return userMapper.ToResponse(updatedUser);
+        return userMapper.toResponse(updatedUser);
     }
 
     @Transactional
@@ -139,12 +149,12 @@ public class UserService {
         UserEntity user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + id));
 
-        if (!user.isActive()) {
+        if (!user.getActive()) {
             log.warn("Attempt to access deactivated account, ID: {}", id);
             throw new ResourceNotFoundException("This user account has been deleted");
         }
 
-        return userMapper.ToResponse(user);
+        return userMapper.toResponse(user);
     }
 
     public Page<UserResponse> getAllUsers(String searchTerm, Pageable pageable) {
@@ -157,6 +167,38 @@ public class UserService {
             userPage = userRepository.findAllByActiveTrue(pageable);
         }
 
-        return userPage.map(userMapper::ToResponse);
+        return userPage.map(userMapper::toResponse);
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+
+        return getUserDetails(email, userRepository);
+    }
+
+    static UserDetails getUserDetails(String email, UserRepository userRepository) {
+
+        UserEntity user = userRepository.findByEmailIncludingDeleted(email)
+                .orElseThrow(() -> new NotFoundException("USER_NOT_FOUND_BY_EMAIL"));
+
+        userRepository.save(user);
+
+
+        boolean notDeleted = !Boolean.FALSE.equals(user.getActive());
+        boolean enabled = user.getRegistrationStatus() == RegistrationStatus.ACTIVE && notDeleted;
+        boolean accountNonExpired = true;
+        boolean credentialsNonExpired = true;
+        boolean accountNonLocked = notDeleted;
+
+        List<GrantedAuthority> authorities = Collections.singletonList(
+                new SimpleGrantedAuthority(user.getRole().name())
+        );
+
+        return new UserDetailsImpl(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getPassword(),
+                authorities);
     }
 }
