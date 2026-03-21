@@ -13,7 +13,7 @@ public interface FavoriteMapper {
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
     @Mapping(target = "productPrice", source = "product.price")
-    @Mapping(target = "productImage", source = "product.imageUrl")
+    @Mapping(target = "productImage", source = "product.imageUrls")
     FavoriteResponse toResponse(FavoriteEntity entity);
 
     List<FavoriteResponse> toResponseList(List<FavoriteEntity> entities);
