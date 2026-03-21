@@ -59,15 +59,17 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.11.5'
 }
 
-tasks.named('bootJar') {
+bootJar {
     enabled = true
-    mainClass.set('com.example.velabackend.ValeBackendApplication')
-
-    // Bu hissəni əlavə edin
+    mainClass = 'com.example.velabackend.VelaBackendApplication'
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     manifest {
-        attributes 'Main-Class': 'com.example.velabackend.ValeBackendApplication'
+        attributes(
+                'Main-Class': 'com.example.velabackend.VelaBackendApplication',
+                'Implementation-Title': 'Vela Backend',
+                'Implementation-Version': archiveVersion
+        )
     }
 }
 
