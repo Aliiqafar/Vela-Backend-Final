@@ -118,9 +118,9 @@ public class SecurityConfig {
         var cors = new org.springframework.web.cors.CorsConfiguration();
         cors.setAllowedOrigins(java.util.List.of(
                 "http://localhost:3000",               // Development
-                "https://food-2-wcfu.vercel.app",      // Production Vercel
+                "https://vela.az/",      // Production Vercel
                 "https://food-2-wcfu.vercel.app/",
-                "https://www.food2.az"                // Production
+                "https://vela.az/"                // Production
         ));
         cors.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(java.util.List.of("*"));
